@@ -1,0 +1,10 @@
+{
+  "name": "eyfs-funding-impact",
+  "displayName": "EYFS Funding Impact",
+  "version": "1.0.0",
+  "description": "For nurseries in England: compares this year's income with next year's, using your own local authority funding rates, funded and private sessions by age band, and your fees. A bundled script does every sum, so the figures are calculated, not estimated.",
+  "author": { "name": "Nursery Solutions Ltd", "url": "https://nurserysolutions.net" },
+  "homepage": "https://nurserysolutions.net",
+  "license": "MIT",
+  "keywords": ["early years", "nursery", "childcare", "funding", "EYFS", "UK", "England"]
+}
