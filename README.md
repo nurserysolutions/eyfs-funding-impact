@@ -28,7 +28,7 @@ Owners, managers and finance leads of private, voluntary and independent nurseri
 
 - It runs one Node script: `skills/eyfs-funding-impact/scripts/funding-impact.mjs`. It needs **Node 18 or later** and has no dependencies.
 - It sends nothing and fetches nothing. There are no network calls and no telemetry.
-- It stores nothing. The script reads your numbers from stdin (or a file you name) and prints the result. It writes no files.
+- It stores nothing. The script reads your numbers from stdin and prints the result. It writes no files.
 - It does not keep figures between conversations.
 
 ## How to use it
@@ -42,7 +42,7 @@ You can also run the script yourself:
 ```bash
 node skills/eyfs-funding-impact/scripts/funding-impact.mjs --template > my-nursery.json
 # edit my-nursery.json, then:
-node skills/eyfs-funding-impact/scripts/funding-impact.mjs my-nursery.json
+node skills/eyfs-funding-impact/scripts/funding-impact.mjs - < my-nursery.json
 ```
 
 Exit codes: 0 OK; 1 input error (the message names the field); 2 funded hours over the entitlement cap.
@@ -80,11 +80,10 @@ You need no account to test the script. A reviewer can run either sample from th
 Sample 1 is the template, a single band of 3 and 4-year-olds:
 
 ```bash
-node skills/eyfs-funding-impact/scripts/funding-impact.mjs --template > sample-1.json
-node skills/eyfs-funding-impact/scripts/funding-impact.mjs sample-1.json
+node skills/eyfs-funding-impact/scripts/funding-impact.mjs --template | node skills/eyfs-funding-impact/scripts/funding-impact.mjs -
 ```
 
-Sample 2 is a nursery with all three age bands, including under 2s on 30 hours stretched. Save it as `sample-2.json` and run `node skills/eyfs-funding-impact/scripts/funding-impact.mjs sample-2.json`. The headline is "+£13,676.65" a year ("+4.72%"), "+£268.17" per open week.
+Sample 2 is a nursery with all three age bands, including under 2s on 30 hours stretched. Save it as `sample-2.json` and run `node skills/eyfs-funding-impact/scripts/funding-impact.mjs - < sample-2.json`. The headline is "+£13,676.65" a year ("+4.72%"), "+£268.17" per open week.
 
 ```json
 {
@@ -173,10 +172,6 @@ This plugin ports the Nursery Solutions EYFS funding calculator. These are the i
 17. Warnings when the cap check is not done, when a funded band with no child counts may include term-time only children, and when a holiday week is ignored because the nursery is open 38 weeks. The skill does not show the term-time warning for a band where the owner said no funded child is term-time only.
 18. A rate check: a warning when a rate used is £0, above £25 an hour, or changes by more than 25% between the years.
 19. When funded hours are over the cap, the message names any child counts that were not given and so were taken as 0. The two-day count (`thirtyStretchedTwoDay`) is not named, because the skill never asks for it and 0 is its normal value.
-
-## Tests
-
-From this folder, run `node --test`.
 
 ## Not financial advice
 
