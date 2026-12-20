@@ -176,7 +176,7 @@ This plugin ports the Nursery Solutions EYFS funding calculator. These are the i
 
 ## Tests
 
-From this folder, run `node --test`. The parity test compares the port with the original calculator; it runs only when the environment variable `EYF_ORIGINAL_CALC` holds the path of the original `calculations.jsx`, and is skipped otherwise.
+From this folder, run `node --test`.
 
 ## Not financial advice
 
