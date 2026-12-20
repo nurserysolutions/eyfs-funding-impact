@@ -1,17 +1,12 @@
 #!/usr/bin/env node
 // EYFS Funding Impact: compares a nursery's income this year with next year.
 // One file, no dependencies, Node 18 or later. No network, no disk writes.
-// It reads one JSON input (a file or stdin) and prints one JSON result.
+// It reads one JSON input on stdin and prints one JSON result.
 //
 // Usage:
-//   node funding-impact.mjs input.json     read the input from a file
 //   node funding-impact.mjs -              read the input from stdin
 //   node funding-impact.mjs --template     print a filled-in example input
 // Exit codes: 0 OK, 1 input error, 2 funded hours over the cap.
-
-import { readFileSync, realpathSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 export const SESSIONS = ['FD', 'AM', 'PM'];
 export const BANDS = ['U2', '2to3', '3to4'];
@@ -573,19 +568,23 @@ function readStdin() {
 
 async function main(argv) {
   const arg = argv[0];
+  if (argv.length !== 1 || (arg !== '-' && arg !== '--template')) {
+    process.stderr.write('usage: node funding-impact.mjs - | --template\n');
+    return 1;
+  }
   if (arg === '--template') {
     process.stdout.write(JSON.stringify(TEMPLATE, null, 2) + '\n');
     return 0;
   }
-  if (!arg || argv.length > 1) {
-    process.stderr.write('usage: node funding-impact.mjs <input.json | -> | --template\n');
-    return 1;
-  }
   let text;
   try {
-    text = arg === '-' ? await readStdin() : readFileSync(arg, 'utf8');
+    text = await readStdin();
   } catch (e) {
-    process.stderr.write(`error: cannot read ${arg}: ${e.message}\n`);
+    process.stderr.write(`error: cannot read stdin: ${e.message}\n`);
+    return 1;
+  }
+  if (text.trim() === '') {
+    process.stderr.write('error: no input on stdin. Pipe the JSON input in after -\n');
     return 1;
   }
   let raw;
@@ -608,11 +607,8 @@ async function main(argv) {
   }
 }
 
-const samePath = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
-function realOrResolved(p) {
-  try { return realpathSync(p); } catch (e) { return resolve(p); }
-}
-const isMain = Boolean(process.argv[1]) && samePath(realOrResolved(fileURLToPath(import.meta.url)), realOrResolved(process.argv[1]));
+// Run as a command, not when imported: match the last part of process.argv[1] by name (design 13d item 1).
+const isMain = (process.argv[1] || '').split(/[\\/]/).pop().toLowerCase() === 'funding-impact.mjs';
 if (isMain) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 }
